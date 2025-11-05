@@ -1,0 +1,47 @@
+
+
+ESP32 Dev Module Configuration
+Make sure you have these settings in Arduino IDE:
+
+Tools → Board: ESP32 Dev Module
+Tools → Port: Select your ESP32 port
+Tools → Flash Mode: QIO
+Tools → Flash Frequency: 80MHz
+Tools → Flash Size: 4MB (32Mb)
+Tools → Partition Scheme: Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)
+Tools → Core Debug Level: None
+Tools → PSRAM: Disabled
+
+🔌 Pin Connections for ESP32 Dev Module
+Here's the pinout matching for your ESP32 Dev Module:
+
+text
+MOTORS:
+- MOTOR_A_IN1  → GPIO 19
+- MOTOR_A_IN2  → GPIO 18  
+- MOTOR_B_IN1  → GPIO 5
+- MOTOR_B_IN2  → GPIO 17
+- MOTOR_PWM_A  → GPIO 16
+- MOTOR_PWM_B  → GPIO 4
+
+SENSORS:
+- IR_LEFT      → GPIO 34 (INPUT ONLY)
+- IR_RIGHT     → GPIO 35 (INPUT ONLY)
+- IR_CENTER    → GPIO 32
+- ULTRASONIC_TRIG → GPIO 23
+- ULTRASONIC_ECHO → GPIO 22
+- LDR_SENSOR   → GPIO A0
+
+SERVOS:
+- GRIPPER_SERVO_PIN   → GPIO 13
+- BUTTON_SERVO_PIN    → GPIO 12
+- BALL_GRIPPER_SERVO  → GPIO 14
+- STORAGE_SERVO_PIN   → GPIO 15
+
+ACTUATORS & INDICATORS:
+- SOLENOID_PIN    → GPIO 33
+- BUZZER_PIN      → GPIO 2
+- INDICATOR_LED_1 → GPIO 25
+- INDICATOR_LED_2 → GPIO 26
+- INDICATOR_LED_3 → GPIO 27
+- BATTERY_LED     → GPIO 21
