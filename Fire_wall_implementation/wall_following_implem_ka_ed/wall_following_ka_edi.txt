@@ -1,0 +1,135 @@
+COMPLETE PIN MAPPING SUMMARY
+1. MOTOR DRIVER MODULE
+// Left Motor Control
+const int LeftIN1 = 27;   // GPIO 27 → Motor Driver IN1 for Left Motor
+const int LeftIN2 = 26;   // GPIO 26 → Motor Driver IN2 for Left Motor
+
+// Right Motor Control  
+const int RightIN1 = 33;  // GPIO 33 → Motor Driver IN1 for Right Motor
+const int RightIN2 = 25;  // GPIO 25 → Motor Driver IN2 for Right Motor
+
+
+
+
+Physical Connections:
+Left Motor:
+  IN1 → GPIO 27 (PWM)
+  IN2 → GPIO 26 (PWM)
+  
+Right Motor:
+  IN1 → GPIO 33 (PWM) 
+  IN2 → GPIO 25 (PWM)
+  
+Motor Driver Power:
+  VM → Motor Power (7-12V)
+  VCC → 3.3V (Logic)
+  GND → Common Ground
+
+
+
+2. 🔄 ENCODER MODULE
+// Left Wheel Encoder
+const int encLeftA = 34;   // GPIO 34 → Left Encoder Channel A (Input Only)
+const int encLeftB = 39;   // GPIO 39 → Left Encoder Channel B (Input Only)
+
+// Right Wheel Encoder
+const int encRightA = 32;  // GPIO 32 → Right Encoder Channel A
+const int encRightB = 35;  // GPIO 35 → Right Encoder Channel B (Input Only)
+
+
+3. 📡 TOF SENSOR MODULE (VL53L0X)
+// XSHUT Control Pins
+const int TOF_XSHUT_FRONT = 19;      // GPIO 19 → Front Sensor XSHUT
+const int TOF_XSHUT_LEFT = 5;        // GPIO 5  → Left Sensor XSHUT  
+const int TOF_XSHUT_RIGHT = 4;       // GPIO 4  → Right Sensor XSHUT
+const int TOF_XSHUT_45_LEFT = 15;    // GPIO 15 → 45° Left Sensor XSHUT
+const int TOF_XSHUT_45_RIGHT = 18;   // GPIO 18 → 45° Right Sensor XSHUT
+
+
+
+I2C Address Assignment:
+
+Sensor Position	XSHUT Pin	I2C Address
+Front	GPIO 19	0x30
+Left	GPIO 5	0x31
+Right	GPIO 4	0x32
+45° Left	GPIO 15	0x33
+45° Right	GPIO 18	0x34
+
+
+
+Physical Connections (for EACH TOF sensor):
+
+VL53L0X Sensor:
+  VIN → 3.3V
+  GND → Ground
+  SDA → GPIO 21 (I2C Data)
+  SCL → GPIO 22 (I2C Clock)
+  XSHUT → Respective GPIO (see above)
+  GPIO1 → Not Connected
+
+
+4. 💡 LED INDICATOR MODULE
+
+const int green = 12;   // GPIO 12 → Green LED (Wall Following Status)
+const int red = 2;      // GPIO 2  → Red LED (Error/Stop)
+const int blue = 14;    // GPIO 14 → Blue LED (Mode Change)
+
+
+Physical Connections:
+
+LEDs (with 220Ω resistors):
+  Green LED → GPIO 12 → Wall Following Active
+  Red LED   → GPIO 2  → Error/Stop State  
+  Blue LED  → GPIO 14 → Mode Change Indicator
+
+5. 🔘 BUTTON INPUT MODULE
+
+const int buttonPin = 13;  // GPIO 13 → Analog Button Input
+
+Physical Connections:
+
+Button Module:
+  Signal → GPIO 13 (Analog Input)
+  VCC    → 3.3V
+  GND    → Ground
+
+
+
+6. 📶 HC-12 WIRELESS MODULE
+
+// Hardware Serial1
+// RX Pin = 16
+// TX Pin = 17
+
+Physical Connections:
+
+HC-12 Module:
+  VCC  → 3.3V/5V (check module specs)
+  GND  → Ground
+  TX   → GPIO 16 (ESP32 RX1)
+  RX   → GPIO 17 (ESP32 TX1)
+  SET  → Not Connected (or through voltage divider)
+
+7. 🔗 I2C BUS (Shared by all TOF sensors)
+
+// Default ESP32 I2C Pins
+// SDA = GPIO 21
+// SCL = GPIO 22
+
+Physical Connections:
+I2C Bus:
+  SDA → GPIO 21 (Data)
+  SCL → GPIO 22 (Clock)
+  
+All 5 TOF sensors share the same I2C bus but have unique addresses
+
+
+
+
+
+
+
+
+
+

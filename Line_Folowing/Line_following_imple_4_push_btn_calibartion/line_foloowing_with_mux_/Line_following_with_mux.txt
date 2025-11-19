@@ -1,0 +1,177 @@
+Calibration Steps:
+
+1.Upload the code and open Serial Monitor
+
+2.Press Button 4 to enter calibration mode
+
+3.Place robot on white surface and note the analog values
+
+4.Place robot on black line and note the values
+
+5.Calculate thresholds = (white_value + black_value) / 2
+
+6.Update threshold array with your calculated values
+
+7.Test with Button 2 for motor function
+
+8.Start line following with Button 1
+
+
+
+
+ESP32 Pin Connections
+
+Motor Driver (L298N) Connections:
+we used 4 moters so couple right hand side and left hand side moter pin (i assumed used 1 LN298 Moter pin M+ both right hand side together , and both M- left hand side together)
+
+ESP32 → L298N Motor Driver
+-------------------------------
+GPIO 16 → IN1 (Right Motor Forward)
+GPIO 17 → IN2 (Right Motor Backward)  
+GPIO 18 → IN3 (Left Motor Forward)
+GPIO 19 → IN4 (Left Motor Backward)
+GPIO 23 → ENA (Right Motor Speed PWM)
+GPIO 5  → ENB (Left Motor Speed PWM)
+
+Motor Outputs:
+L298N → Right Motor: OUT1, OUT2
+L298N → Left Motor:  OUT3, OUT4
+
+
+Multiplexer (CD74HC4067 or similar 16-channel) Connections:
+
+ESP32 → Multiplexer (CD74HC4067)
+---------------------------------
+GPIO 32 → S0 (Address A)
+GPIO 33 → S1 (Address B) 
+GPIO 25 → S2 (Address C)
+GPIO 36 → SIG (Signal Input) - Connect to multiplexer output
+
+Multiplexer Inputs:
+C0 → IR Sensor 1 (Rightmost)
+C1 → IR Sensor 2
+C2 → IR Sensor 3
+C3 → IR Sensor 4
+C4 → IR Sensor 5
+C5 → IR Sensor 6  
+C6 → IR Sensor 7
+C7 → IR Sensor 8
+C8 → IR Sensor 9
+C9 → IR Sensor 10 (Leftmost)
+
+
+IR Sensor Connections to Multiplexer:
+10 IR Sensors → Multiplexer Channels
+--------------------------------------
+Sensor 1 (Rightmost)  → Channel 0 (C0)
+Sensor 2              → Channel 1 (C1)
+Sensor 3              → Channel 2 (C2) 
+Sensor 4              → Channel 3 (C3)
+Sensor 5              → Channel 4 (C4)
+Sensor 6              → Channel 5 (C5)
+Sensor 7              → Channel 6 (C6)
+Sensor 8              → Channel 7 (C7)
+Sensor 9              → Channel 8 (C8)
+Sensor 10 (Leftmost)  → Channel 9 (C9)
+
+Button Connections:
+
+ESP32 → Push Buttons (with internal pull-up)
+---------------------------------------------
+GPIO 4  → Button 1 (Start Line Following)
+GPIO 2  → Button 2 (Motor Test)
+GPIO 15 → Button 3 (Stop)
+GPIO 13 → Button 4 (Sensor Calibration)
+
+Buttons connect between GPIO and GND
+
+
+
+LED Connections:
+
+ESP32 → LEDs (with current limiting resistors)
+-----------------------------------------------
+GPIO 12 → LED 1 (220Ω resistor) - Status LED
+GPIO 0  → LED 2 (220Ω resistor) - Calibration LED
+
+⚠️ WARNING: GPIO 0 affects boot mode - don't connect during upload
+
+
+
+Power Connections:
+
+Power Supply:
+7-12V DC → L298N Power Input
+L298N 5V → ESP32 VIN (or separate 5V supply)
+Common GND between all components
+
+
+Complete Connection Diagram:
+
+
+
+
+Multiplexer Truth Table:
+
+S2(S2)  S1(S1)  S0(S0)  Channel Selected
+----------------------------------------
+  0       0       0     → C0 (Sensor 1)
+  0       0       1     → C1 (Sensor 2) 
+  0       1       0     → C2 (Sensor 3)
+  0       1       1     → C3 (Sensor 4)
+  1       0       0     → C4 (Sensor 5)
+  1       0       1     → C5 (Sensor 6)
+  1       1       0     → C6 (Sensor 7) 
+  1       1       1     → C7 (Sensor 8)
+  (For 10 sensors, we use channels 0-9)
+
+
+
+Physical Layout of Sensors:
+
+FRONT OF ROBOT
+← Movement Direction
+
+Sensor Arrangement (10 sensors):
+[10][9][8][7][6][5][4][3][2][1]
+ ◄─ Left          Right ─►
+ 
+Sensor Index in Code:
+sensor[0] = Rightmost (Sensor 1)
+sensor[1] = Sensor 2
+...
+sensor[8] = Sensor 9  
+sensor[9] = Leftmost (Sensor 10)
+
+
+
+
+Important Notes:
+
+1.Multiplexer Power: Connect 5V and GND to multiplexer
+
+2.IR Sensor Power: Connect VCC and GND to all 10 IR sensors
+
+3.Motor Power: Use separate 7-12V supply for motors
+
+4.Common Ground: Connect GND of all components together
+
+5.GPIO 0 Warning: Disconnect LED2 during code upload
+
+6.Sensor Order: Verify your physical sensor order matches the code indexing
+
+
+
+
+Recommended Setup Sequence:
+
+
+1.Wire motors and test with Button 2
+
+2.Wire multiplexer and test sensors with Button 4
+
+3.Calibrate sensor thresholds
+
+4.Test line following with Button 1
+
+5.Fine-tune PID values and motor speeds
