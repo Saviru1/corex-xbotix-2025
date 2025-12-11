@@ -26,14 +26,19 @@
 #define SENSOR_COUNT 10
 const int sensorPins[SENSOR_COUNT] = {36, 39, 34, 35, 32, 33, 25, 26, 27, 14};
 
-// Encoder pins - Using different pins to avoid conflicts with sensors
-#define ENCODER_LEFT_A 12
-#define ENCODER_LEFT_B 13
-#define ENCODER_RIGHT_A 15
-#define ENCODER_RIGHT_B 2
+// Encoder pins - Using interrupt-capable GPIO pins on ESP32
+// These pins support hardware interrupts for accurate encoder counting
+#define ENCODER_LEFT_A 12   // Interrupt-capable pin
+#define ENCODER_LEFT_B 13   // Interrupt-capable pin
+#define ENCODER_RIGHT_A 15  // Interrupt-capable pin
+#define ENCODER_RIGHT_B 2   // Interrupt-capable pin (note: affects boot mode if pulled low)
 
 // ==================== CONFIGURATION ====================
-#define ENCODER_TICKS_PER_CM 20  // Adjust based on wheel diameter
+// Encoder calibration - IMPORTANT: Calibrate this for your robot!
+// To calibrate: Drive robot forward exactly 100cm and count encoder ticks
+// ENCODER_TICKS_PER_CM = (total_ticks_for_100cm) / 100
+// Example: If robot moves 100cm and encoders count 2000 ticks total, then 2000/100 = 20
+#define ENCODER_TICKS_PER_CM 20  // Adjust based on wheel diameter and encoder resolution
 #define JUNCTION_DISTANCE_TOLERANCE 10  // cm tolerance for junction matching
 #define HEADING_TOLERANCE 45  // degrees - tightened from 90 (Issue #9)
 #define MAX_JUNCTIONS 50
@@ -45,6 +50,11 @@ const int sensorPins[SENSOR_COUNT] = {36, 39, 34, 35, 32, 33, 25, 26, 27, 14};
 #define BASE_SPEED 200
 #define TURN_SPEED 150
 #define MAX_SPEED 250
+
+// Turn timing configuration (milliseconds)
+// Adjust these delays to achieve accurate 90° and 180° turns for your robot
+#define TURN_90_DELAY 500   // Time for 90-degree turn (left/right)
+#define TURN_180_DELAY 1000 // Time for 180-degree turn
 
 // ==================== ENUMERATIONS ====================
 enum RobotState {
@@ -371,6 +381,12 @@ int recordJunction(JunctionType type) {
   // Check if we have space for another junction
   if (junctionCount >= MAX_JUNCTIONS) {
     Serial.println("ERROR: Junction memory full!");
+    Serial.print("Maximum junctions (");
+    Serial.print(MAX_JUNCTIONS);
+    Serial.println(") reached.");
+    Serial.println("SOLUTION: Increase MAX_JUNCTIONS constant or simplify maze.");
+    currentState = STOPPED;
+    stopMotors();
     return -1;
   }
   
@@ -406,7 +422,14 @@ int recordJunction(JunctionType type) {
 // Issue #2: Stack stores junction index and entry direction, not distance
 void pushBacktrackEntry(int junctionIdx, TurnDirection dir) {
   if (backtrackStackTop >= MAX_BACKTRACK_DEPTH - 1) {
-    Serial.println("ERROR: Backtrack stack full!");
+    Serial.println("ERROR: Backtrack stack overflow!");
+    Serial.print("Maximum depth (");
+    Serial.print(MAX_BACKTRACK_DEPTH);
+    Serial.println(") reached.");
+    Serial.println("SOLUTION: Increase MAX_BACKTRACK_DEPTH or reduce maze depth.");
+    Serial.println("WARNING: Navigation may be incorrect. Stopping.");
+    currentState = STOPPED;
+    stopMotors();
     return;
   }
   
@@ -512,7 +535,7 @@ void performLeftTurn() {
   
   // Execute turn
   setMotors(-TURN_SPEED, TURN_SPEED);  // Left motor back, right motor forward
-  delay(500);  // Adjust timing as needed
+  delay(TURN_90_DELAY);  // Configurable delay for 90-degree turn
   stopMotors();
   
   // Issue #8: Update heading AFTER turn succeeds
@@ -529,7 +552,7 @@ void performRightTurn() {
   Serial.println("Turning right");
   
   setMotors(TURN_SPEED, -TURN_SPEED);  // Left motor forward, right motor back
-  delay(500);
+  delay(TURN_90_DELAY);  // Configurable delay for 90-degree turn
   stopMotors();
   
   // Issue #8: Update heading AFTER turn succeeds
@@ -543,7 +566,7 @@ void execute180Turn() {
   Serial.println("Turning 180 degrees");
   
   setMotors(-TURN_SPEED, TURN_SPEED);
-  delay(1000);  // Longer delay for 180 turn
+  delay(TURN_180_DELAY);  // Configurable delay for 180-degree turn
   stopMotors();
   
   // Issue #8: Update heading AFTER turn succeeds
