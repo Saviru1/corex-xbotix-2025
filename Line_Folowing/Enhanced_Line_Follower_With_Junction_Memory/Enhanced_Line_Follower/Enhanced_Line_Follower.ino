@@ -216,12 +216,8 @@ void handleJunctionDetection(JunctionType detectedType) {
   Serial.print("Junction detected: ");
   Serial.println(detectedType);
   
-  // Calculate distance from last junction
-  long distanceTicks = (leftEncoderCount + rightEncoderCount) / 2 - encoderCountAtLastJunction;
-  float distanceCm = distanceTicks / (float)ENCODER_TICKS_PER_CM;
-  
   // Issue #1: Check if at known junction BEFORE recording new one
-  int knownJunctionIdx = isAtKnownJunction(detectedType, distanceCm);
+  int knownJunctionIdx = isAtKnownJunction(detectedType);
   
   if (currentState == EXPLORING) {
     handleExploringState(knownJunctionIdx, detectedType);
@@ -231,7 +227,7 @@ void handleJunctionDetection(JunctionType detectedType) {
 }
 
 // Issue #9: Tightened matching criteria
-int isAtKnownJunction(JunctionType detectedType, float distanceCm) {
+int isAtKnownJunction(JunctionType detectedType) {
   // Optimization: compare squared distances to avoid sqrt
   float toleranceSq = JUNCTION_DISTANCE_TOLERANCE * JUNCTION_DISTANCE_TOLERANCE;
   
@@ -323,9 +319,13 @@ void handleReturningState(int knownJunctionIdx, JunctionType detectedType) {
   BacktrackEntry topEntry = backtrackStack[backtrackStackTop];
   
   if (knownJunctionIdx == topEntry.junctionIndex) {
-    // Reached target junction - pop stack
+    // Reached target junction - save entry direction before popping
+    TurnDirection entryDir = topEntry.entryDirection;
+    
     Serial.print("Reached target junction #");
     Serial.println(topEntry.junctionIndex);
+    
+    // Pop stack
     backtrackStackTop--;
     
     // Try to explore unexplored direction
@@ -339,7 +339,7 @@ void handleReturningState(int knownJunctionIdx, JunctionType detectedType) {
     } else {
       // No unexplored directions - continue returning
       // Just go straight or turn around based on entry direction
-      continueReturning(topEntry.entryDirection);
+      continueReturning(entryDir);
     }
   } else {
     // Not the target junction - keep going
@@ -510,10 +510,6 @@ void executeTurnForDirection(TurnDirection dir) {
 void performLeftTurn() {
   Serial.println("Turning left");
   
-  // Save encoder counts before turn (Issue #10)
-  long startLeft = leftEncoderCount;
-  long startRight = rightEncoderCount;
-  
   // Execute turn
   setMotors(-TURN_SPEED, TURN_SPEED);  // Left motor back, right motor forward
   delay(500);  // Adjust timing as needed
@@ -522,9 +518,8 @@ void performLeftTurn() {
   // Issue #8: Update heading AFTER turn succeeds
   currentHeading = (currentHeading + 270) % 360;  // -90 degrees
   
-  // Issue #10: Add turn distance to tracking
-  long turnTicks = (abs(leftEncoderCount - startLeft) + abs(rightEncoderCount - startRight)) / 2;
-  // Turn distance is already included in encoder counts
+  // Issue #10: Turn distance is already included in encoder counts
+  // No additional distance tracking needed
   
   Serial.print("New heading: ");
   Serial.println(currentHeading);
@@ -532,9 +527,6 @@ void performLeftTurn() {
 
 void performRightTurn() {
   Serial.println("Turning right");
-  
-  long startLeft = leftEncoderCount;
-  long startRight = rightEncoderCount;
   
   setMotors(TURN_SPEED, -TURN_SPEED);  // Left motor forward, right motor back
   delay(500);
@@ -549,9 +541,6 @@ void performRightTurn() {
 
 void execute180Turn() {
   Serial.println("Turning 180 degrees");
-  
-  long startLeft = leftEncoderCount;
-  long startRight = rightEncoderCount;
   
   setMotors(-TURN_SPEED, TURN_SPEED);
   delay(1000);  // Longer delay for 180 turn
