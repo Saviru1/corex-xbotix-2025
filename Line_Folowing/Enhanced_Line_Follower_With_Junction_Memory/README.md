@@ -9,13 +9,13 @@ This implementation provides a robust line-following robot with junction detecti
 **Problem**: Calling `isAtKnownJunctionEnhanced()` INSIDE `recordEnhancedJunction()` creates a chicken-and-egg problem.
 
 **Solution**: 
-- `handleJunctionDetection()` (line 183) calls `isAtKnownJunction()` BEFORE any recording
+- `handleJunctionDetection()` (line 225) calls `isAtKnownJunction()` BEFORE any recording
 - The result is used to determine if junction is known or new
 - Recording only happens for new junctions after the check
 
 ```cpp
-// Line 183-185
-int knownJunctionIdx = isAtKnownJunction(detectedType, distanceCm);
+// Line 230
+int knownJunctionIdx = isAtKnownJunction(detectedType);
 
 if (currentState == EXPLORING) {
   handleExploringState(knownJunctionIdx, detectedType);
@@ -25,10 +25,10 @@ if (currentState == EXPLORING) {
 **Problem**: Storing `distanceSinceLastJunction` which is meaningless when backtracking.
 
 **Solution**:
-- Stack stores `junctionIndex` and `entryDirection` (lines 49-52)
+- Stack stores `junctionIndex` and `entryDirection` (lines 92-95)
 - No distance-based return navigation
 - Uses simple line following until junction detected (Issue #2)
-- When junction found during RETURNING, checks if it matches stack top (lines 254-286)
+- When junction found during RETURNING, checks if it matches stack top (lines 317-350)
 
 ```cpp
 struct BacktrackEntry {
@@ -41,12 +41,12 @@ struct BacktrackEntry {
 **Problem**: `distanceSinceLastJunction = 0` reset AFTER recording junction, should be after turn completes.
 
 **Solution**:
-- Reset happens in `executeTurnForDirection()` AFTER turn completes (line 417)
+- Reset happens in `executeTurnForDirection()` AFTER turn completes (line 529)
 - Encoder counts maintained through turns
 - Distance tracking accurate across all operations
 
 ```cpp
-// Line 417
+// Line 529
 encoderCountAtLastJunction = (leftEncoderCount + rightEncoderCount) / 2;
 ```
 
@@ -200,18 +200,21 @@ void handleReturningState(int knownJunctionIdx, JunctionType detectedType) {
 
 ### Encoders
 - Left Encoder: A=12, B=13
-- Right Encoder: A=15, B=2
+- Right Encoder: A=15, B=4
 
-**Note**: Encoder pins have been separated from sensor pins to avoid hardware conflicts.
+**Note**: Encoder pins have been selected to:
+1. Avoid conflicts with sensor pins
+2. Use interrupt-capable GPIO pins for accurate counting
+3. Avoid GPIO 2 which can affect boot mode
 
-See PIN DEFINITIONS section in code (lines 17-33) for complete details.
+See PIN DEFINITIONS section in code (lines 17-39) for complete details.
 
 ## Calibration
 
-1. **Sensor Threshold**: Adjust `sensorThreshold` (line 91) based on your surface
-2. **Encoder Ticks**: Calibrate `ENCODER_TICKS_PER_CM` (line 31) for your wheels
-3. **PID Constants**: Tune `KP` and `KD` (lines 35-36) for smooth line following
-4. **Turn Timing**: Adjust delays in turn functions (lines 430, 449, 466) for accurate angles
+1. **Sensor Threshold**: Adjust `sensorThreshold` based on your surface
+2. **Encoder Ticks**: Calibrate `ENCODER_TICKS_PER_CM` for your wheels (see code comments for detailed instructions)
+3. **PID Constants**: Tune `KP` and `KD` for smooth line following
+4. **Turn Timing**: Adjust `TURN_90_DELAY` and `TURN_180_DELAY` for accurate angles
 
 ## Testing Checklist
 

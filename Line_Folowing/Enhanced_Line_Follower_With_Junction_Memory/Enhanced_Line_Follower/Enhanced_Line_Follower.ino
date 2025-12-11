@@ -31,7 +31,7 @@ const int sensorPins[SENSOR_COUNT] = {36, 39, 34, 35, 32, 33, 25, 26, 27, 14};
 #define ENCODER_LEFT_A 12   // Interrupt-capable pin
 #define ENCODER_LEFT_B 13   // Interrupt-capable pin
 #define ENCODER_RIGHT_A 15  // Interrupt-capable pin
-#define ENCODER_RIGHT_B 2   // Interrupt-capable pin (note: affects boot mode if pulled low)
+#define ENCODER_RIGHT_B 4   // Interrupt-capable pin (safe during boot, unlike GPIO 2)
 
 // ==================== CONFIGURATION ====================
 // Encoder calibration - IMPORTANT: Calibrate this for your robot!
