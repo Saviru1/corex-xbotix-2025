@@ -26,11 +26,11 @@
 #define SENSOR_COUNT 10
 const int sensorPins[SENSOR_COUNT] = {36, 39, 34, 35, 32, 33, 25, 26, 27, 14};
 
-// Encoder pins
-#define ENCODER_LEFT_A 25
-#define ENCODER_LEFT_B 26
-#define ENCODER_RIGHT_A 27
-#define ENCODER_RIGHT_B 14
+// Encoder pins - Using different pins to avoid conflicts with sensors
+#define ENCODER_LEFT_A 12
+#define ENCODER_LEFT_B 13
+#define ENCODER_RIGHT_A 15
+#define ENCODER_RIGHT_B 2
 
 // ==================== CONFIGURATION ====================
 #define ENCODER_TICKS_PER_CM 20  // Adjust based on wheel diameter
@@ -561,7 +561,14 @@ void execute180Turn() {
 // Issue #10: Maintain encoder counts and update position
 void updatePosition() {
   long avgEncoderCount = (leftEncoderCount + rightEncoderCount) / 2;
-  long deltaTicks = avgEncoderCount - junctions[lastJunctionIndex >= 0 ? lastJunctionIndex : 0].encoderCount;
+  
+  // Calculate delta from reference point
+  long referenceCount = 0;
+  if (lastJunctionIndex >= 0 && lastJunctionIndex < junctionCount) {
+    referenceCount = junctions[lastJunctionIndex].encoderCount;
+  }
+  
+  long deltaTicks = avgEncoderCount - referenceCount;
   float distanceCm = deltaTicks / (float)ENCODER_TICKS_PER_CM;
   
   // Update position based on heading

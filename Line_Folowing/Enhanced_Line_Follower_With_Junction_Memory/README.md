@@ -191,7 +191,20 @@ void handleReturningState(int knownJunctionIdx, JunctionType detectedType) {
 
 ## Pin Configuration
 
-See PIN DEFINITIONS section in code (lines 17-28) for complete pinout.
+### Motors
+- Left Motor: FWD=18, BWD=19, PWM=5
+- Right Motor: FWD=16, BWD=17, PWM=23
+
+### Sensors
+- 10 IR sensors: GPIO 36, 39, 34, 35, 32, 33, 25, 26, 27, 14
+
+### Encoders
+- Left Encoder: A=12, B=13
+- Right Encoder: A=15, B=2
+
+**Note**: Encoder pins have been separated from sensor pins to avoid hardware conflicts.
+
+See PIN DEFINITIONS section in code (lines 17-33) for complete details.
 
 ## Calibration
 
