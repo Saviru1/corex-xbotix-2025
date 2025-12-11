@@ -108,6 +108,7 @@ int backtrackStackTop = -1;
 long leftEncoderCount = 0;
 long rightEncoderCount = 0;
 long encoderCountAtLastJunction = 0;
+long lastProcessedEncoderCount = 0;  // Track last processed count to avoid drift
 
 // Sensor readings
 int sensorValues[SENSOR_COUNT];
@@ -231,13 +232,16 @@ void handleJunctionDetection(JunctionType detectedType) {
 
 // Issue #9: Tightened matching criteria
 int isAtKnownJunction(JunctionType detectedType, float distanceCm) {
+  // Optimization: compare squared distances to avoid sqrt
+  float toleranceSq = JUNCTION_DISTANCE_TOLERANCE * JUNCTION_DISTANCE_TOLERANCE;
+  
   for (int i = 0; i < junctionCount; i++) {
-    // Check position match
+    // Check position match using squared distance
     float dx = currentX - junctions[i].x;
     float dy = currentY - junctions[i].y;
-    float distance = sqrt(dx*dx + dy*dy);
+    float distanceSq = dx*dx + dy*dy;
     
-    if (distance < JUNCTION_DISTANCE_TOLERANCE) {
+    if (distanceSq < toleranceSq) {
       // Check heading match - tightened to 45 degrees (Issue #9)
       int headingDiff = abs(currentHeading - junctions[i].heading);
       if (headingDiff > 180) headingDiff = 360 - headingDiff;
@@ -364,12 +368,16 @@ void handleDeadEnd() {
 
 // ==================== JUNCTION RECORDING ====================
 int recordJunction(JunctionType type) {
+  // Check if we have space for another junction
   if (junctionCount >= MAX_JUNCTIONS) {
     Serial.println("ERROR: Junction memory full!");
     return -1;
   }
   
+  // Safe to use junctionCount as index since we checked bounds above
   int idx = junctionCount;
+  junctionCount++;  // Increment now to prevent race conditions
+  
   junctions[idx].x = currentX;
   junctions[idx].y = currentY;
   junctions[idx].heading = currentHeading;
@@ -381,7 +389,6 @@ int recordJunction(JunctionType type) {
     junctions[idx].exploredDirections[i] = false;
   }
   
-  junctionCount++;
   lastJunctionIndex = idx;
   
   Serial.print("Recorded junction #");
@@ -562,19 +569,22 @@ void execute180Turn() {
 void updatePosition() {
   long avgEncoderCount = (leftEncoderCount + rightEncoderCount) / 2;
   
-  // Calculate delta from reference point
-  long referenceCount = 0;
-  if (lastJunctionIndex >= 0 && lastJunctionIndex < junctionCount) {
-    referenceCount = junctions[lastJunctionIndex].encoderCount;
+  // Calculate only the incremental movement since last update
+  long deltaTicks = avgEncoderCount - lastProcessedEncoderCount;
+  
+  if (deltaTicks == 0) {
+    return;  // No movement, nothing to update
   }
   
-  long deltaTicks = avgEncoderCount - referenceCount;
   float distanceCm = deltaTicks / (float)ENCODER_TICKS_PER_CM;
   
   // Update position based on heading
   float radians = currentHeading * PI / 180.0;
   currentX += distanceCm * sin(radians);
   currentY += distanceCm * cos(radians);
+  
+  // Update last processed count to prevent drift
+  lastProcessedEncoderCount = avgEncoderCount;
 }
 
 // ==================== LINE FOLLOWING ====================
