@@ -3,10 +3,10 @@
 ## Issue #1: Junction Recognition Flow
 **Problem**: isAtKnownJunction() called INSIDE recordJunction() - chicken-and-egg
 
-**Fix Location**: `handleJunctionDetection()` - Line 183
+**Fix Location**: `handleJunctionDetection()` - Line 225
 ```cpp
 // CORRECT ORDER:
-int knownJunctionIdx = isAtKnownJunction(detectedType, distanceCm);  // Check FIRST
+int knownJunctionIdx = isAtKnownJunction(detectedType);  // Check FIRST
 
 if (currentState == EXPLORING) {
   handleExploringState(knownJunctionIdx, detectedType);  // Pass result

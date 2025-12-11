@@ -172,7 +172,7 @@ Reached target junction #0
 // In handleJunctionDetection():
 Serial.println(">> handleJunctionDetection START");
 Serial.print(">> Calling isAtKnownJunction: ");
-int knownJunctionIdx = isAtKnownJunction(detectedType, distanceCm);
+int knownJunctionIdx = isAtKnownJunction(detectedType);
 Serial.println(knownJunctionIdx);
 ```
 
