@@ -1,0 +1,22 @@
+main line following code has implement 
+
+junction indecation->rgb green 
+
+red->
+
+
+
+i need to remove the junction following turn on rgb led part in the main code , or try to indicate it difference way in the main code,
+
+
+then i can implement my main code for 
+
+if robot detct some colour robot shows this colouruing rgb sensor ,,,,,
+
+
+
+1.firstly i shold implement the new line following improvement code
+
+2. then add new feature indicate colour
+
+3. then implement the turn9ing condition for the code implement
