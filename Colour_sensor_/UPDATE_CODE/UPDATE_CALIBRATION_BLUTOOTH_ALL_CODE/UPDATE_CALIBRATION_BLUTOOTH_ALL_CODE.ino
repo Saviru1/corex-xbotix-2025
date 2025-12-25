@@ -1,0 +1,276 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <BluetoothSerial.h>
+
+// Initialize LCD with I2C address 0x27, 16 columns and 2 rows
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// Initialize Bluetooth
+BluetoothSerial SerialBT;
+
+// Color Sensor Pins
+#define outPin 13
+#define s0 25
+#define s1 14
+#define s2 27
+#define s3 26
+
+boolean DEBUG = true;
+boolean BLUETOOTH_ENABLED = true;
+
+// Variables
+int red, grn, blu;
+String color = "";
+String previousColor = "";
+long startTiming = 0;
+long elapsedTime = 0;
+bool colorChanged = false;
+
+void setup() {
+  Serial.begin(115200);
+  
+  // Initialize Bluetooth
+  if (BLUETOOTH_ENABLED) {
+    SerialBT.begin("ESP32_Color_Detector"); // Bluetooth device name
+    Serial.println("Bluetooth Started! Pair with 'ESP32_Color_Detector'");
+  }
+  
+  // Initialize color sensor pins
+  pinMode(s0, OUTPUT);
+  pinMode(s1, OUTPUT);
+  pinMode(s2, OUTPUT);
+  pinMode(s3, OUTPUT);
+  pinMode(outPin, INPUT);
+  
+  // Setting frequency scaling to 100%
+  digitalWrite(s0, HIGH);
+  digitalWrite(s1, HIGH);
+  
+  // Initialize I2C LCD
+  Wire.begin(21, 22);
+  lcd.init();
+  lcd.backlight();
+  lcd.clear();
+  
+  // Welcome message on all outputs
+  showWelcomeMessage();
+  
+  startTiming = millis();
+}
+
+void loop() {
+  getColor();
+  
+  // Check if color changed
+  colorChanged = (color != previousColor);
+  
+  // Always print to Serial and Bluetooth when color changes or every second
+  if (colorChanged || elapsedTime > 1000) {
+    printAllOutputs();
+    previousColor = color;
+  }
+  
+  // Update LCD every second
+  elapsedTime = millis() - startTiming;
+  if (elapsedTime > 1000) {
+    showDataLCD();
+    startTiming = millis();
+  }
+  
+  // Check for serial commands
+  checkSerialCommands();
+  
+  delay(100);
+}
+
+void readRGB() {
+  red = 0, grn = 0, blu = 0;
+  
+  int n = 10;
+  for (int i = 0; i < n; ++i) {
+    // read red component
+    digitalWrite(s2, LOW);
+    digitalWrite(s3, LOW);
+    red = red + pulseIn(outPin, LOW);
+  
+    // read green component
+    digitalWrite(s2, HIGH);
+    digitalWrite(s3, HIGH);
+    grn = grn + pulseIn(outPin, LOW);
+    
+    // read blue component
+    digitalWrite(s2, LOW);
+    digitalWrite(s3, HIGH);
+    blu = blu + pulseIn(outPin, LOW);
+  }
+  red = red / n;
+  grn = grn / n;
+  blu = blu / n;
+}
+
+void printAllOutputs() {
+  // Format the data string
+  String dataString = "R=" + String(red) + " G=" + String(grn) + " B=" + String(blu) + " - " + color;
+  
+  // Print to Serial Monitor
+  Serial.println(dataString);
+  
+  // Print to Bluetooth
+  if (BLUETOOTH_ENABLED && SerialBT.hasClient()) {
+    SerialBT.println(dataString);
+  }
+  
+  // Additional detailed output when color changes
+  if (colorChanged) {
+    String changeString = ">>> Color Changed to: " + color + " <<<";
+    Serial.println(changeString);
+    if (BLUETOOTH_ENABLED && SerialBT.hasClient()) {
+      SerialBT.println(changeString);
+    }
+  }
+}
+
+void showDataLCD(void) {
+  lcd.clear();
+  
+  // First line: RGB values
+  lcd.setCursor(0, 0);
+  lcd.print("R");
+  lcd.print(red);
+  lcd.setCursor(6, 0);
+  lcd.print("G");
+  lcd.print(grn);
+  lcd.setCursor(12, 0);
+  lcd.print("B");
+  lcd.print(blu);
+  
+  // Second line: Color name
+  lcd.setCursor(0, 1);
+  lcd.print("Color: ");
+  
+  // Handle long color names
+  if (color.length() > 9) {
+    lcd.print(color.substring(0, 9));
+  } else {
+    lcd.print(color);
+  }
+  
+  // Show Bluetooth status on LCD
+  if (BLUETOOTH_ENABLED) {
+    lcd.setCursor(15, 1);
+    if (SerialBT.hasClient()) {
+      lcd.print("B"); // B for Bluetooth connected
+    } else {
+      lcd.print("."); // Dot for Bluetooth available but not connected
+    }
+  }
+}
+
+void showWelcomeMessage() {
+  // LCD Welcome
+  lcd.setCursor(3, 0);
+  lcd.print("Welcome To");
+  lcd.setCursor(1, 1);
+  lcd.print("Color Detector");
+  
+  // Serial Welcome
+  Serial.println("==================================");
+  Serial.println("     ESP32 COLOR DETECTOR");
+  Serial.println("==================================");
+  Serial.println("Output: Serial + LCD + Bluetooth");
+  Serial.println("Waiting for color detection...");
+  Serial.println("==================================");
+  
+  // Bluetooth Welcome
+  if (BLUETOOTH_ENABLED) {
+    SerialBT.println("==================================");
+    SerialBT.println("     ESP32 COLOR DETECTOR");
+    SerialBT.println("==================================");
+    SerialBT.println("Bluetooth Connected!");
+    SerialBT.println("Ready for color detection...");
+    SerialBT.println("==================================");
+  }
+  
+  delay(2000);
+  lcd.clear();
+}
+
+void getColor() {
+  readRGB();
+  
+  // COMPLETELY REVISED COLOR DETECTION BASED ON YOUR NEW CALIBRATION DATA
+  
+  // RED Detection - Based on your data: R=5-6, G=38-48, B=29-36
+  if (red >= 3 && red <= 8 && grn >= 35 && grn <= 55 && blu >= 25 && blu <= 40) {
+    // For red, green is dominant in your sensor readings
+    if (grn > red && grn > blu) {
+      color = "RED";
+    } else {
+      color = "UNKNOWN";
+    }
+  }
+  // GREEN Detection - Based on your data: R=14-23, G=3-5, B=8-16
+  else if (red >= 12 && red <= 30 && grn >= 2 && grn <= 6 && blu >= 6 && blu <= 20) {
+    // For green, red is relatively high compared to green in your readings
+    if (red > grn * 3 && blu > grn) {
+      color = "GREEN";
+    } else {
+      color = "UNKNOWN";
+    }
+  }
+  // BLUE Detection - Based on your data: R=37-51, G=4-17, B=1-8
+  else if (red >= 35 && red <= 55 && grn >= 3 && grn <= 20 && blu >= 1 && blu <= 10) {
+    // For blue, red is very high and blue is very low in your readings
+    if (red > grn * 2 && blu < 10) {
+      color = "BLUE";
+    } else {
+      color = "UNKNOWN";
+    }
+  }
+  // WHITE Detection - All values should be relatively balanced and low
+  else if (red >= 20 && red <= 40 && grn >= 15 && grn <= 35 && blu >= 15 && blu <= 35) {
+    // Check if values are balanced (similar to each other)
+    if (abs(red - grn) < 15 && abs(red - blu) < 15 && abs(grn - blu) < 15) {
+      color = "WHITE";
+    } else {
+      color = "UNKNOWN";
+    }
+  }
+  // BLACK Detection - All values should be very high (inverse relationship in some sensors)
+  else if (red > 80 && grn > 80 && blu > 80) {
+    color = "BLACK";
+  }
+  else {
+    color = "UNKNOWN";
+  }
+}
+
+// Optional: Manual Bluetooth control via Serial
+void checkSerialCommands() {
+  if (Serial.available()) {
+    String command = Serial.readString();
+    command.trim();
+    
+    if (command == "status") {
+      Serial.println("=== SYSTEM STATUS ===");
+      Serial.println("Color: " + color);
+      Serial.println("RGB: " + String(red) + "," + String(grn) + "," + String(blu));
+      Serial.println("Bluetooth: " + String(SerialBT.hasClient() ? "Connected" : "Available"));
+    }
+    else if (command == "bt_off") {
+      BLUETOOTH_ENABLED = false;
+      Serial.println("Bluetooth disabled");
+    }
+    else if (command == "bt_on") {
+      BLUETOOTH_ENABLED = true;
+      Serial.println("Bluetooth enabled");
+    }
+    else if (command == "calibrate") {
+      Serial.println("=== CURRENT CALIBRATION ===");
+      Serial.println("RED: R=3-8, G=35-55, B=25-40");
+      Serial.println("GREEN: R=12-30, G=2-6, B=6-20");
+      Serial.println("BLUE: R=35-55, G=3-20, B=1-10");
+      Serial.println("WHITE: Balanced values R=20-40, G=15-35, B=15-35");
+    }
+  }
+}
