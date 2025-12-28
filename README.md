@@ -6,7 +6,9 @@ XBOTIX 2025 – University Category
 Restoring balance to the Galactic Core through sensing, computation, and intelligent control.
 
 📸 Team CORE-X – XBOTIX 2025
+
 <div align="center"> <img src="team_images_with_robot/image_1.jpeg" width="45%" alt="Team CORE-X with Robot"/> <img src="team_images_with_robot/image_2.jpeg" width="45%" alt="Team CORE-X Competition"/> </div> <br/> <div align="center"> <img src="team_images_with_robot/image_3.jpeg" width="45%" alt="Robot Arena Setup"/> <img src="team_images_with_robot/image_4.jpeg" width="45%" alt="Team CORE-X Event"/> </div>
+
 
 🌌 Project Overview
 
@@ -16,97 +18,78 @@ Faculty of Engineering, University of Ruhuna, based on the theme
 
 When the Galactic Core—an advanced central AI—was corrupted, chaos spread across the universe.
 A guardian robot named EMO transmitted a distress signal to Earth.
-
 Team CORE-X answered the call by designing and building a robot capable of autonomously completing all five restoration tasks under strict constraints:
-
 No external control
-
 Onboard power only
-
 Fully autonomous decision-making
 
 This repository documents the mechanical design, system architecture, and task logic of our robot.
 
+
 🎯 Key Capabilities
 
 Fully autonomous operation (no wired or wireless control)
-
 PID-based line following with junction detection
-
 Real-time color recognition & binary state decoding
-
 Wall-following navigation
-
 Onboard computation & memory handling
-
 Precision object manipulation and throwing
-
 Battery voltage detection and polarity alignment
-
 Custom 3D-printed robotic arm & mechanisms
 
+
 🏆 Task Breakdown – XBOTIX 2025
+
+
 🔹 Task 1 – The Stabilizer Trials
 
 Navigated an unknown line-following path
-
 PID control using a custom 10-IR sensor array
-
 Detected junction types in real time
-
 Collected red and blue cubes
-
 Precisely placed cubes into stabilizer sockets using a 3D-printed robotic arm
+
 
 🔹 Task 2 – Quantum Towers Protocol
 
 Detected tower colors to determine binary states
-
 Identified illuminated (measured) qubits
-
 Actuated a physical push button to collapse the unmeasured quantum state
-
 Stored the resulting 3-bit binary value in internal memory
+
 
 🔹 Task 3 – Firewall of Harmony
 
 Performed wall-following navigation
-
 Collected five harmonic fragments
-
 Identified fragment colors using color sensors
-
 Counted green fragments
-
 Converted the count into a binary value and stored it internally
+
+
 
 🔹 Task 4 – Firewall Storage Protocol
 
 Used binary values obtained from Task 2 and Task 3
-
 Performed onboard matrix multiplication
-
 Calculated quotient and remainder
-
 Designed and implemented a custom throwing mechanism
-
 Threw fragments accurately into the correct storage boxes (A–D)
+
 
 🔹 Task 5 – The Last Energy Cell
 
 Implemented a diode-based voltage detection circuit
-
 Used a voltage divider to distinguish dead vs alive batteries
-
 Identified the correct battery autonomously
-
 Picked, oriented, and placed it correctly using the robotic arm
+
+
 
 🧠 System Architecture
 🔧 Controller
 
 ESP-based microcontroller
-
 
 👁 Sensors
 
