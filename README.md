@@ -152,8 +152,8 @@ Institution: Faculty of Engineering, University of Ruhuna
 **Kaveesha K** — [@Kaveesha2K2](https://github.com/Kaveesha2K2)  
 **Nithur R** — [@Nithur8](https://github.com/Nithur8)  
 **Sathmi Siththara** — [@SathmiSiththara](https://github.com/SathmiSiththara)  
-**Tharushi Abeyrathne** — [@TharushiAbeyrathne](https://github.com/TharushiAbeyrathne)
-**Saviru Ferdinando** — GitHub: [@Saviru1](https://github.com/Saviru1)
+**Tharushi Abeyrathne** — [@TharushiAbeyrathne](https://github.com/TharushiAbeyrathne)  
+**Saviru Ferdinando** — [@Saviru1](https://github.com/Saviru1)
 
 
 🌟 Experience Gained
