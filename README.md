@@ -145,11 +145,6 @@ Competition: XBOTIX 2025
 Category: University
 Institution: Faculty of Engineering, University of Ruhuna
 
-## 🧑‍✈️ Team Leader
-
-**Saviru Ferdinando**  
-GitHub: [@Saviru1](https://github.com/Saviru1)
-
 ---
 
 ## 🤝 Team Members
@@ -158,6 +153,7 @@ GitHub: [@Saviru1](https://github.com/Saviru1)
 **Nithur R** — [@Nithur8](https://github.com/Nithur8)  
 **Sathmi Siththara** — [@SathmiSiththara](https://github.com/SathmiSiththara)  
 **Tharushi Abeyrathne** — [@TharushiAbeyrathne](https://github.com/TharushiAbeyrathne)
+**Saviru Ferdinando** — GitHub: [@Saviru1](https://github.com/Saviru1)
 
 
 🌟 Experience Gained
