@@ -7,7 +7,7 @@ Restoring balance to the Galactic Core through sensing, computation, and intelli
 
 📸 Team CORE-X – XBOTIX 2025
 
-<div align="center"> <img src="team_images_with_robot/image_1.jpeg" width="45%" alt="Team CORE-X with Robot"/> <img src="team_images_with_robot/image_2.jpeg" width="45%" alt="Team CORE-X Competition"/> </div> <br/> <div align="center"> <img src="team_images_with_robot/image_3.jpeg" width="45%" alt="Robot Arena Setup"/> <img src="team_images_with_robot/image_4.jpeg" width="45%" alt="Team CORE-X Event"/> </div>
+<div align="center"> <img src="team_images_with_robot/image_1.jpeg" width="45%" alt="Team CORE-X with Robot"/> <img src="team_images_with_robot/image_2.jpeg" width="45%" alt="Team CORE-X Competition"/> </div> <br/> <div align="center"> <img src="team_images_with_robot/image_3.jpeg" width="25%" alt="Robot Arena Setup"/> <img src="team_images_with_robot/image_4.jpeg" width="45%" alt="Team CORE-X Event"/> </div>
 
 
 🌌 Project Overview
